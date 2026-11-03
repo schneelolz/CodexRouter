@@ -1,0 +1,2459 @@
+{
+  "codex_version": "0.166.0",
+  "provider": "openai",
+  "synthetic_only": true,
+  "checks": {
+    "successful_expected_cases": true,
+    "builtin_retry_override_rejected": true,
+    "default_websocket_to_sse": true,
+    "override_false_still_websocket": true,
+    "http_header_metadata_consistency": true,
+    "websocket_frame_identity_consistency": true,
+    "resume_stable": true,
+    "fork_identifies_parent": true
+  },
+  "cases": [
+    {
+      "case": "builtin-default",
+      "exit_code": 0,
+      "thread_ids": [
+        "01a1a21a-3f2e-7181-b376-4c3708d7dbf4"
+      ],
+      "event_types": [
+        "thread.started",
+        "turn.started",
+        "item.completed",
+        "turn.completed"
+      ],
+      "request_count": 3,
+      "stderr_categories": [
+        "error",
+        "warn",
+        "websocket"
+      ],
+      "builtin_override_rejected": false
+    },
+    {
+      "case": "builtin-websockets-false",
+      "exit_code": 0,
+      "thread_ids": [
+        "01a1a21a-41af-78f2-aea1-95ad5c82048f"
+      ],
+      "event_types": [
+        "thread.started",
+        "turn.started",
+        "item.completed",
+        "turn.completed"
+      ],
+      "request_count": 3,
+      "stderr_categories": [
+        "error",
+        "warn",
+        "websocket"
+      ],
+      "builtin_override_rejected": false
+    },
+    {
+      "case": "builtin-retry-override-rejected",
+      "exit_code": 1,
+      "thread_ids": [],
+      "event_types": [],
+      "request_count": 0,
+      "stderr_categories": [
+        "error",
+        "warn",
+        "model"
+      ],
+      "builtin_override_rejected": true
+    },
+    {
+      "case": "resume-after-client-restart",
+      "exit_code": 0,
+      "thread_ids": [
+        "01a1a21a-41af-78f2-aea1-95ad5c82048f"
+      ],
+      "event_types": [
+        "thread.started",
+        "turn.started",
+        "item.completed",
+        "turn.completed"
+      ],
+      "request_count": 3,
+      "stderr_categories": [
+        "error",
+        "warn",
+        "websocket"
+      ],
+      "builtin_override_rejected": false
+    },
+    {
+      "case": "fork-with-history",
+      "exit_code": 0,
+      "thread_ids": [
+        "01a1a21a-4a20-7493-ae2f-c8bcf9682499"
+      ],
+      "event_types": [
+        "thread.started",
+        "turn.started",
+        "item.completed",
+        "turn.completed"
+      ],
+      "request_count": 3,
+      "stderr_categories": [
+        "error",
+        "warn",
+        "websocket"
+      ],
+      "builtin_override_rejected": false
+    },
+    {
+      "case": "second-independent-thread",
+      "exit_code": 0,
+      "thread_ids": [
+        "01a1a21a-4b8a-76c0-8996-4016826723ac"
+      ],
+      "event_types": [
+        "thread.started",
+        "turn.started",
+        "item.completed",
+        "turn.completed"
+      ],
+      "request_count": 3,
+      "stderr_categories": [
+        "error",
+        "warn",
+        "websocket"
+      ],
+      "builtin_override_rejected": false
+    },
+    {
+      "case": "resume-original-after-other-thread",
+      "exit_code": 0,
+      "thread_ids": [
+        "01a1a21a-41af-78f2-aea1-95ad5c82048f"
+      ],
+      "event_types": [
+        "thread.started",
+        "turn.started",
+        "item.completed",
+        "turn.completed"
+      ],
+      "request_count": 3,
+      "stderr_categories": [
+        "error",
+        "warn",
+        "websocket"
+      ],
+      "builtin_override_rejected": false
+    },
+    {
+      "case": "resume-after-receiver-restart",
+      "exit_code": 0,
+      "thread_ids": [
+        "01a1a21a-41af-78f2-aea1-95ad5c82048f"
+      ],
+      "event_types": [
+        "thread.started",
+        "turn.started",
+        "item.completed",
+        "turn.completed"
+      ],
+      "request_count": 3,
+      "stderr_categories": [
+        "error",
+        "warn",
+        "websocket"
+      ],
+      "builtin_override_rejected": false
+    },
+    {
+      "case": "app-server-sse-interleaved",
+      "thread_ids": [
+        "01a1a21a-4f4e-7f31-a583-2b093ac920ed",
+        "01a1a21a-4f78-7741-99f1-31cf4e019737"
+      ],
+      "completed_turns": [
+        {
+          "thread_id": "01a1a21a-4f4e-7f31-a583-2b093ac920ed",
+          "turn_id": "01a1a21a-4f92-75c3-8610-0af201cf12fc",
+          "status": "completed"
+        },
+        {
+          "thread_id": "01a1a21a-4f78-7741-99f1-31cf4e019737",
+          "turn_id": "01a1a21a-4f9d-7b63-be77-9404eb468cfb",
+          "status": "completed"
+        },
+        {
+          "thread_id": "01a1a21a-4f4e-7f31-a583-2b093ac920ed",
+          "turn_id": "01a1a21a-4fe6-7080-b416-3054486fbd6e",
+          "status": "completed"
+        }
+      ],
+      "request_count": 6
+    },
+    {
+      "case": "builtin-websocket-success",
+      "exit_code": 0,
+      "thread_ids": [
+        "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3"
+      ],
+      "event_types": [
+        "thread.started",
+        "turn.started",
+        "item.completed",
+        "turn.completed"
+      ],
+      "request_count": 4,
+      "stderr_categories": [
+        "warn"
+      ],
+      "builtin_override_rejected": false
+    },
+    {
+      "case": "app-server-websocket-interleaved",
+      "thread_ids": [
+        "01a1a21a-529d-7152-aeea-9590050b185a",
+        "01a1a21a-52d5-7f71-9117-0f72f1143bd3"
+      ],
+      "completed_turns": [
+        {
+          "thread_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+          "turn_id": "01a1a21a-52eb-7ac3-b465-702b627a4d28",
+          "status": "completed"
+        },
+        {
+          "thread_id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+          "turn_id": "01a1a21a-52f6-7020-a5d0-51dcde252663",
+          "status": "completed"
+        },
+        {
+          "thread_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+          "turn_id": "01a1a21a-5343-7821-95b6-efd3fd0a34b9",
+          "status": "completed"
+        }
+      ],
+      "request_count": 8
+    }
+  ],
+  "records": [
+    {
+      "case": "builtin-default",
+      "transport": "http",
+      "method": "GET",
+      "path": "/plugins/featured",
+      "header_names": [
+        "accept",
+        "host",
+        "originator",
+        "user-agent"
+      ],
+      "identity": {
+        "originator": "codex_exec",
+        "metadata": {}
+      },
+      "authorization_scheme": "none",
+      "body_keys": [],
+      "previous_response_id_present": false,
+      "input_count": null,
+      "input_shape": []
+    },
+    {
+      "case": "builtin-default",
+      "transport": "websocket-upgrade",
+      "method": "GET",
+      "path": "/responses",
+      "header_names": [
+        "authorization",
+        "connection",
+        "host",
+        "openai-beta",
+        "originator",
+        "sec-websocket-extensions",
+        "sec-websocket-key",
+        "sec-websocket-version",
+        "session-id",
+        "thread-id",
+        "upgrade",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-3f2e-7181-b376-4c3708d7dbf4",
+        "session-id": "01a1a21a-3f2e-7181-b376-4c3708d7dbf4",
+        "originator": "codex_exec",
+        "metadata": {
+          "thread_id": "01a1a21a-3f2e-7181-b376-4c3708d7dbf4",
+          "session_id": "01a1a21a-3f2e-7181-b376-4c3708d7dbf4",
+          "history_initialization": "new",
+          "thread_source": "user",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 1,
+      "authorization_scheme": "Bearer",
+      "accepted": false
+    },
+    {
+      "case": "builtin-default",
+      "transport": "http",
+      "method": "POST",
+      "path": "/responses",
+      "header_names": [
+        "accept",
+        "authorization",
+        "content-length",
+        "content-type",
+        "host",
+        "originator",
+        "session-id",
+        "thread-id",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id",
+        "x-openai-internal-codex-responses-lite"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-3f2e-7181-b376-4c3708d7dbf4",
+        "session-id": "01a1a21a-3f2e-7181-b376-4c3708d7dbf4",
+        "originator": "codex_exec",
+        "metadata": {
+          "thread_id": "01a1a21a-3f2e-7181-b376-4c3708d7dbf4",
+          "session_id": "01a1a21a-3f2e-7181-b376-4c3708d7dbf4",
+          "history_initialization": "new",
+          "thread_source": "user",
+          "request_kind": "turn",
+          "agent_name": "/root"
+        }
+      },
+      "authorization_scheme": "Bearer",
+      "body_keys": [
+        "client_metadata",
+        "include",
+        "input",
+        "model",
+        "parallel_tool_calls",
+        "prompt_cache_key",
+        "reasoning",
+        "store",
+        "stream",
+        "text",
+        "tool_choice"
+      ],
+      "previous_response_id_present": false,
+      "input_count": 7,
+      "input_shape": [
+        {
+          "type": "additional_tools",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        }
+      ]
+    },
+    {
+      "case": "builtin-websockets-false",
+      "transport": "http",
+      "method": "GET",
+      "path": "/plugins/featured",
+      "header_names": [
+        "accept",
+        "host",
+        "originator",
+        "user-agent"
+      ],
+      "identity": {
+        "originator": "codex_exec",
+        "metadata": {}
+      },
+      "authorization_scheme": "none",
+      "body_keys": [],
+      "previous_response_id_present": false,
+      "input_count": null,
+      "input_shape": []
+    },
+    {
+      "case": "builtin-websockets-false",
+      "transport": "websocket-upgrade",
+      "method": "GET",
+      "path": "/responses",
+      "header_names": [
+        "authorization",
+        "connection",
+        "host",
+        "openai-beta",
+        "originator",
+        "sec-websocket-extensions",
+        "sec-websocket-key",
+        "sec-websocket-version",
+        "session-id",
+        "thread-id",
+        "upgrade",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+        "session-id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+        "originator": "codex_exec",
+        "metadata": {
+          "thread_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "session_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "history_initialization": "new",
+          "thread_source": "user",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 2,
+      "authorization_scheme": "Bearer",
+      "accepted": false
+    },
+    {
+      "case": "builtin-websockets-false",
+      "transport": "http",
+      "method": "POST",
+      "path": "/responses",
+      "header_names": [
+        "accept",
+        "authorization",
+        "content-length",
+        "content-type",
+        "host",
+        "originator",
+        "session-id",
+        "thread-id",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id",
+        "x-openai-internal-codex-responses-lite"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+        "session-id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+        "originator": "codex_exec",
+        "metadata": {
+          "thread_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "session_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "history_initialization": "new",
+          "thread_source": "user",
+          "request_kind": "turn",
+          "agent_name": "/root"
+        }
+      },
+      "authorization_scheme": "Bearer",
+      "body_keys": [
+        "client_metadata",
+        "include",
+        "input",
+        "model",
+        "parallel_tool_calls",
+        "prompt_cache_key",
+        "reasoning",
+        "store",
+        "stream",
+        "text",
+        "tool_choice"
+      ],
+      "previous_response_id_present": false,
+      "input_count": 7,
+      "input_shape": [
+        {
+          "type": "additional_tools",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        }
+      ]
+    },
+    {
+      "case": "resume-after-client-restart",
+      "transport": "http",
+      "method": "GET",
+      "path": "/plugins/featured",
+      "header_names": [
+        "accept",
+        "host",
+        "originator",
+        "user-agent"
+      ],
+      "identity": {
+        "originator": "codex_exec",
+        "metadata": {}
+      },
+      "authorization_scheme": "none",
+      "body_keys": [],
+      "previous_response_id_present": false,
+      "input_count": null,
+      "input_shape": []
+    },
+    {
+      "case": "resume-after-client-restart",
+      "transport": "websocket-upgrade",
+      "method": "GET",
+      "path": "/responses",
+      "header_names": [
+        "authorization",
+        "connection",
+        "host",
+        "openai-beta",
+        "originator",
+        "sec-websocket-extensions",
+        "sec-websocket-key",
+        "sec-websocket-version",
+        "session-id",
+        "thread-id",
+        "upgrade",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+        "session-id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+        "originator": "codex_exec",
+        "metadata": {
+          "thread_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "session_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "history_initialization": "cold_resume",
+          "thread_source": "user",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 3,
+      "authorization_scheme": "Bearer",
+      "accepted": false
+    },
+    {
+      "case": "resume-after-client-restart",
+      "transport": "http",
+      "method": "POST",
+      "path": "/responses",
+      "header_names": [
+        "accept",
+        "authorization",
+        "content-length",
+        "content-type",
+        "host",
+        "originator",
+        "session-id",
+        "thread-id",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id",
+        "x-openai-internal-codex-responses-lite"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+        "session-id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+        "originator": "codex_exec",
+        "metadata": {
+          "thread_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "session_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "history_initialization": "cold_resume",
+          "thread_source": "user",
+          "request_kind": "turn",
+          "agent_name": "/root"
+        }
+      },
+      "authorization_scheme": "Bearer",
+      "body_keys": [
+        "client_metadata",
+        "include",
+        "input",
+        "model",
+        "parallel_tool_calls",
+        "prompt_cache_key",
+        "reasoning",
+        "store",
+        "stream",
+        "text",
+        "tool_choice"
+      ],
+      "previous_response_id_present": false,
+      "input_count": 9,
+      "input_shape": [
+        {
+          "type": "additional_tools",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "assistant",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        }
+      ]
+    },
+    {
+      "case": "fork-with-history",
+      "transport": "http",
+      "method": "GET",
+      "path": "/plugins/featured",
+      "header_names": [
+        "accept",
+        "host",
+        "originator",
+        "user-agent"
+      ],
+      "identity": {
+        "originator": "codex_exec",
+        "metadata": {}
+      },
+      "authorization_scheme": "none",
+      "body_keys": [],
+      "previous_response_id_present": false,
+      "input_count": null,
+      "input_shape": []
+    },
+    {
+      "case": "fork-with-history",
+      "transport": "websocket-upgrade",
+      "method": "GET",
+      "path": "/responses",
+      "header_names": [
+        "authorization",
+        "connection",
+        "host",
+        "openai-beta",
+        "originator",
+        "sec-websocket-extensions",
+        "sec-websocket-key",
+        "sec-websocket-version",
+        "session-id",
+        "thread-id",
+        "upgrade",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-4a20-7493-ae2f-c8bcf9682499",
+        "session-id": "01a1a21a-4a20-7493-ae2f-c8bcf9682499",
+        "originator": "codex_exec",
+        "metadata": {
+          "thread_id": "01a1a21a-4a20-7493-ae2f-c8bcf9682499",
+          "session_id": "01a1a21a-4a20-7493-ae2f-c8bcf9682499",
+          "history_initialization": "cold_fork",
+          "forked_from_thread_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "thread_source": "user",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 4,
+      "authorization_scheme": "Bearer",
+      "accepted": false
+    },
+    {
+      "case": "fork-with-history",
+      "transport": "http",
+      "method": "POST",
+      "path": "/responses",
+      "header_names": [
+        "accept",
+        "authorization",
+        "content-length",
+        "content-type",
+        "host",
+        "originator",
+        "session-id",
+        "thread-id",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id",
+        "x-openai-internal-codex-responses-lite"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-4a20-7493-ae2f-c8bcf9682499",
+        "session-id": "01a1a21a-4a20-7493-ae2f-c8bcf9682499",
+        "originator": "codex_exec",
+        "metadata": {
+          "thread_id": "01a1a21a-4a20-7493-ae2f-c8bcf9682499",
+          "session_id": "01a1a21a-4a20-7493-ae2f-c8bcf9682499",
+          "history_initialization": "cold_fork",
+          "forked_from_thread_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "thread_source": "user",
+          "request_kind": "turn",
+          "agent_name": "/root"
+        }
+      },
+      "authorization_scheme": "Bearer",
+      "body_keys": [
+        "client_metadata",
+        "include",
+        "input",
+        "model",
+        "parallel_tool_calls",
+        "prompt_cache_key",
+        "reasoning",
+        "store",
+        "stream",
+        "text",
+        "tool_choice"
+      ],
+      "previous_response_id_present": false,
+      "input_count": 11,
+      "input_shape": [
+        {
+          "type": "additional_tools",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "assistant",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "assistant",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        }
+      ]
+    },
+    {
+      "case": "second-independent-thread",
+      "transport": "http",
+      "method": "GET",
+      "path": "/plugins/featured",
+      "header_names": [
+        "accept",
+        "host",
+        "originator",
+        "user-agent"
+      ],
+      "identity": {
+        "originator": "codex_exec",
+        "metadata": {}
+      },
+      "authorization_scheme": "none",
+      "body_keys": [],
+      "previous_response_id_present": false,
+      "input_count": null,
+      "input_shape": []
+    },
+    {
+      "case": "second-independent-thread",
+      "transport": "websocket-upgrade",
+      "method": "GET",
+      "path": "/responses",
+      "header_names": [
+        "authorization",
+        "connection",
+        "host",
+        "openai-beta",
+        "originator",
+        "sec-websocket-extensions",
+        "sec-websocket-key",
+        "sec-websocket-version",
+        "session-id",
+        "thread-id",
+        "upgrade",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-4b8a-76c0-8996-4016826723ac",
+        "session-id": "01a1a21a-4b8a-76c0-8996-4016826723ac",
+        "originator": "codex_exec",
+        "metadata": {
+          "thread_id": "01a1a21a-4b8a-76c0-8996-4016826723ac",
+          "session_id": "01a1a21a-4b8a-76c0-8996-4016826723ac",
+          "history_initialization": "new",
+          "thread_source": "user",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 5,
+      "authorization_scheme": "Bearer",
+      "accepted": false
+    },
+    {
+      "case": "second-independent-thread",
+      "transport": "http",
+      "method": "POST",
+      "path": "/responses",
+      "header_names": [
+        "accept",
+        "authorization",
+        "content-length",
+        "content-type",
+        "host",
+        "originator",
+        "session-id",
+        "thread-id",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id",
+        "x-openai-internal-codex-responses-lite"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-4b8a-76c0-8996-4016826723ac",
+        "session-id": "01a1a21a-4b8a-76c0-8996-4016826723ac",
+        "originator": "codex_exec",
+        "metadata": {
+          "thread_id": "01a1a21a-4b8a-76c0-8996-4016826723ac",
+          "session_id": "01a1a21a-4b8a-76c0-8996-4016826723ac",
+          "history_initialization": "new",
+          "thread_source": "user",
+          "request_kind": "turn",
+          "agent_name": "/root"
+        }
+      },
+      "authorization_scheme": "Bearer",
+      "body_keys": [
+        "client_metadata",
+        "include",
+        "input",
+        "model",
+        "parallel_tool_calls",
+        "prompt_cache_key",
+        "reasoning",
+        "store",
+        "stream",
+        "text",
+        "tool_choice"
+      ],
+      "previous_response_id_present": false,
+      "input_count": 7,
+      "input_shape": [
+        {
+          "type": "additional_tools",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        }
+      ]
+    },
+    {
+      "case": "resume-original-after-other-thread",
+      "transport": "http",
+      "method": "GET",
+      "path": "/plugins/featured",
+      "header_names": [
+        "accept",
+        "host",
+        "originator",
+        "user-agent"
+      ],
+      "identity": {
+        "originator": "codex_exec",
+        "metadata": {}
+      },
+      "authorization_scheme": "none",
+      "body_keys": [],
+      "previous_response_id_present": false,
+      "input_count": null,
+      "input_shape": []
+    },
+    {
+      "case": "resume-original-after-other-thread",
+      "transport": "websocket-upgrade",
+      "method": "GET",
+      "path": "/responses",
+      "header_names": [
+        "authorization",
+        "connection",
+        "host",
+        "openai-beta",
+        "originator",
+        "sec-websocket-extensions",
+        "sec-websocket-key",
+        "sec-websocket-version",
+        "session-id",
+        "thread-id",
+        "upgrade",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+        "session-id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+        "originator": "codex_exec",
+        "metadata": {
+          "thread_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "session_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "history_initialization": "cold_resume",
+          "thread_source": "user",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 6,
+      "authorization_scheme": "Bearer",
+      "accepted": false
+    },
+    {
+      "case": "resume-original-after-other-thread",
+      "transport": "http",
+      "method": "POST",
+      "path": "/responses",
+      "header_names": [
+        "accept",
+        "authorization",
+        "content-length",
+        "content-type",
+        "host",
+        "originator",
+        "session-id",
+        "thread-id",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id",
+        "x-openai-internal-codex-responses-lite"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+        "session-id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+        "originator": "codex_exec",
+        "metadata": {
+          "thread_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "session_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "history_initialization": "cold_resume",
+          "thread_source": "user",
+          "request_kind": "turn",
+          "agent_name": "/root"
+        }
+      },
+      "authorization_scheme": "Bearer",
+      "body_keys": [
+        "client_metadata",
+        "include",
+        "input",
+        "model",
+        "parallel_tool_calls",
+        "prompt_cache_key",
+        "reasoning",
+        "store",
+        "stream",
+        "text",
+        "tool_choice"
+      ],
+      "previous_response_id_present": false,
+      "input_count": 11,
+      "input_shape": [
+        {
+          "type": "additional_tools",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "assistant",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "assistant",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        }
+      ]
+    },
+    {
+      "case": "resume-after-receiver-restart",
+      "transport": "http",
+      "method": "GET",
+      "path": "/plugins/featured",
+      "header_names": [
+        "accept",
+        "host",
+        "originator",
+        "user-agent"
+      ],
+      "identity": {
+        "originator": "codex_exec",
+        "metadata": {}
+      },
+      "authorization_scheme": "none",
+      "body_keys": [],
+      "previous_response_id_present": false,
+      "input_count": null,
+      "input_shape": []
+    },
+    {
+      "case": "resume-after-receiver-restart",
+      "transport": "websocket-upgrade",
+      "method": "GET",
+      "path": "/responses",
+      "header_names": [
+        "authorization",
+        "connection",
+        "host",
+        "openai-beta",
+        "originator",
+        "sec-websocket-extensions",
+        "sec-websocket-key",
+        "sec-websocket-version",
+        "session-id",
+        "thread-id",
+        "upgrade",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+        "session-id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+        "originator": "codex_exec",
+        "metadata": {
+          "thread_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "session_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "history_initialization": "cold_resume",
+          "thread_source": "user",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 7,
+      "authorization_scheme": "Bearer",
+      "accepted": false
+    },
+    {
+      "case": "resume-after-receiver-restart",
+      "transport": "http",
+      "method": "POST",
+      "path": "/responses",
+      "header_names": [
+        "accept",
+        "authorization",
+        "content-length",
+        "content-type",
+        "host",
+        "originator",
+        "session-id",
+        "thread-id",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id",
+        "x-openai-internal-codex-responses-lite"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+        "session-id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+        "originator": "codex_exec",
+        "metadata": {
+          "thread_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "session_id": "01a1a21a-41af-78f2-aea1-95ad5c82048f",
+          "history_initialization": "cold_resume",
+          "thread_source": "user",
+          "request_kind": "turn",
+          "agent_name": "/root"
+        }
+      },
+      "authorization_scheme": "Bearer",
+      "body_keys": [
+        "client_metadata",
+        "include",
+        "input",
+        "model",
+        "parallel_tool_calls",
+        "prompt_cache_key",
+        "reasoning",
+        "store",
+        "stream",
+        "text",
+        "tool_choice"
+      ],
+      "previous_response_id_present": false,
+      "input_count": 13,
+      "input_shape": [
+        {
+          "type": "additional_tools",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "assistant",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "assistant",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "assistant",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        }
+      ]
+    },
+    {
+      "case": "app-server-sse-interleaved",
+      "transport": "http",
+      "method": "GET",
+      "path": "/plugins/featured",
+      "header_names": [
+        "accept",
+        "host",
+        "originator",
+        "user-agent"
+      ],
+      "identity": {
+        "originator": "codex_cli_rs",
+        "metadata": {}
+      },
+      "authorization_scheme": "none",
+      "body_keys": [],
+      "previous_response_id_present": false,
+      "input_count": null,
+      "input_shape": []
+    },
+    {
+      "case": "app-server-sse-interleaved",
+      "transport": "websocket-upgrade",
+      "method": "GET",
+      "path": "/responses",
+      "header_names": [
+        "authorization",
+        "connection",
+        "host",
+        "openai-beta",
+        "originator",
+        "sec-websocket-extensions",
+        "sec-websocket-key",
+        "sec-websocket-version",
+        "session-id",
+        "thread-id",
+        "upgrade",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-4f4e-7f31-a583-2b093ac920ed",
+        "session-id": "01a1a21a-4f4e-7f31-a583-2b093ac920ed",
+        "originator": "codexrouter_protocol_probe",
+        "metadata": {
+          "thread_id": "01a1a21a-4f4e-7f31-a583-2b093ac920ed",
+          "session_id": "01a1a21a-4f4e-7f31-a583-2b093ac920ed",
+          "history_initialization": "new",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 8,
+      "authorization_scheme": "Bearer",
+      "accepted": false
+    },
+    {
+      "case": "app-server-sse-interleaved",
+      "transport": "websocket-upgrade",
+      "method": "GET",
+      "path": "/responses",
+      "header_names": [
+        "authorization",
+        "connection",
+        "host",
+        "openai-beta",
+        "originator",
+        "sec-websocket-extensions",
+        "sec-websocket-key",
+        "sec-websocket-version",
+        "session-id",
+        "thread-id",
+        "upgrade",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-4f78-7741-99f1-31cf4e019737",
+        "session-id": "01a1a21a-4f78-7741-99f1-31cf4e019737",
+        "originator": "codexrouter_protocol_probe",
+        "metadata": {
+          "thread_id": "01a1a21a-4f78-7741-99f1-31cf4e019737",
+          "session_id": "01a1a21a-4f78-7741-99f1-31cf4e019737",
+          "history_initialization": "new",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 9,
+      "authorization_scheme": "Bearer",
+      "accepted": false
+    },
+    {
+      "case": "app-server-sse-interleaved",
+      "transport": "http",
+      "method": "POST",
+      "path": "/responses",
+      "header_names": [
+        "accept",
+        "authorization",
+        "content-length",
+        "content-type",
+        "host",
+        "originator",
+        "session-id",
+        "thread-id",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id",
+        "x-openai-internal-codex-responses-lite"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-4f4e-7f31-a583-2b093ac920ed",
+        "session-id": "01a1a21a-4f4e-7f31-a583-2b093ac920ed",
+        "originator": "codexrouter_protocol_probe",
+        "metadata": {
+          "thread_id": "01a1a21a-4f4e-7f31-a583-2b093ac920ed",
+          "session_id": "01a1a21a-4f4e-7f31-a583-2b093ac920ed",
+          "history_initialization": "new",
+          "request_kind": "turn",
+          "agent_name": "/root"
+        }
+      },
+      "authorization_scheme": "Bearer",
+      "body_keys": [
+        "client_metadata",
+        "include",
+        "input",
+        "model",
+        "parallel_tool_calls",
+        "prompt_cache_key",
+        "reasoning",
+        "store",
+        "stream",
+        "text",
+        "tool_choice"
+      ],
+      "previous_response_id_present": false,
+      "input_count": 7,
+      "input_shape": [
+        {
+          "type": "additional_tools",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        }
+      ]
+    },
+    {
+      "case": "app-server-sse-interleaved",
+      "transport": "http",
+      "method": "POST",
+      "path": "/responses",
+      "header_names": [
+        "accept",
+        "authorization",
+        "content-length",
+        "content-type",
+        "host",
+        "originator",
+        "session-id",
+        "thread-id",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id",
+        "x-openai-internal-codex-responses-lite"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-4f78-7741-99f1-31cf4e019737",
+        "session-id": "01a1a21a-4f78-7741-99f1-31cf4e019737",
+        "originator": "codexrouter_protocol_probe",
+        "metadata": {
+          "thread_id": "01a1a21a-4f78-7741-99f1-31cf4e019737",
+          "session_id": "01a1a21a-4f78-7741-99f1-31cf4e019737",
+          "history_initialization": "new",
+          "request_kind": "turn",
+          "agent_name": "/root"
+        }
+      },
+      "authorization_scheme": "Bearer",
+      "body_keys": [
+        "client_metadata",
+        "include",
+        "input",
+        "model",
+        "parallel_tool_calls",
+        "prompt_cache_key",
+        "reasoning",
+        "store",
+        "stream",
+        "text",
+        "tool_choice"
+      ],
+      "previous_response_id_present": false,
+      "input_count": 7,
+      "input_shape": [
+        {
+          "type": "additional_tools",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        }
+      ]
+    },
+    {
+      "case": "app-server-sse-interleaved",
+      "transport": "http",
+      "method": "POST",
+      "path": "/responses",
+      "header_names": [
+        "accept",
+        "authorization",
+        "content-length",
+        "content-type",
+        "host",
+        "originator",
+        "session-id",
+        "thread-id",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id",
+        "x-openai-internal-codex-responses-lite"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-4f4e-7f31-a583-2b093ac920ed",
+        "session-id": "01a1a21a-4f4e-7f31-a583-2b093ac920ed",
+        "originator": "codexrouter_protocol_probe",
+        "metadata": {
+          "thread_id": "01a1a21a-4f4e-7f31-a583-2b093ac920ed",
+          "session_id": "01a1a21a-4f4e-7f31-a583-2b093ac920ed",
+          "history_initialization": "new",
+          "request_kind": "turn",
+          "agent_name": "/root"
+        }
+      },
+      "authorization_scheme": "Bearer",
+      "body_keys": [
+        "client_metadata",
+        "include",
+        "input",
+        "model",
+        "parallel_tool_calls",
+        "prompt_cache_key",
+        "reasoning",
+        "store",
+        "stream",
+        "text",
+        "tool_choice"
+      ],
+      "previous_response_id_present": false,
+      "input_count": 9,
+      "input_shape": [
+        {
+          "type": "additional_tools",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "assistant",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        }
+      ]
+    },
+    {
+      "case": "builtin-websocket-success",
+      "transport": "http",
+      "method": "GET",
+      "path": "/plugins/featured",
+      "header_names": [
+        "accept",
+        "host",
+        "originator",
+        "user-agent"
+      ],
+      "identity": {
+        "originator": "codex_exec",
+        "metadata": {}
+      },
+      "authorization_scheme": "none",
+      "body_keys": [],
+      "previous_response_id_present": false,
+      "input_count": null,
+      "input_shape": []
+    },
+    {
+      "case": "builtin-websocket-success",
+      "transport": "websocket-upgrade",
+      "method": "GET",
+      "path": "/responses",
+      "header_names": [
+        "authorization",
+        "connection",
+        "host",
+        "openai-beta",
+        "originator",
+        "sec-websocket-extensions",
+        "sec-websocket-key",
+        "sec-websocket-version",
+        "session-id",
+        "thread-id",
+        "upgrade",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+        "session-id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+        "originator": "codex_exec",
+        "metadata": {
+          "thread_id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+          "session_id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+          "history_initialization": "new",
+          "thread_source": "user",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 10,
+      "authorization_scheme": "Bearer",
+      "accepted": true
+    },
+    {
+      "case": "builtin-websocket-success",
+      "transport": "websocket-frame",
+      "path": "/responses",
+      "identity": {
+        "thread-id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+        "session-id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+        "originator": "codex_exec",
+        "metadata": {
+          "thread_id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+          "session_id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+          "history_initialization": "new",
+          "thread_source": "user",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "frame_identity": {
+        "thread_id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+        "session_id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+        "metadata": {
+          "thread_id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+          "session_id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+          "history_initialization": "new",
+          "thread_source": "user",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 10,
+      "body_keys": [
+        "client_metadata",
+        "generate",
+        "include",
+        "input",
+        "model",
+        "parallel_tool_calls",
+        "prompt_cache_key",
+        "reasoning",
+        "store",
+        "stream",
+        "text",
+        "tool_choice",
+        "type"
+      ],
+      "client_metadata_keys": [
+        "mcp_attribution",
+        "session_id",
+        "thread_id",
+        "turn_id",
+        "ws_request_header_x_openai_internal_codex_responses_lite",
+        "x-codex-installation-id",
+        "x-codex-turn-metadata",
+        "x-codex-window-id",
+        "x-codex-ws-stream-request-start-ms"
+      ],
+      "type": "response.create",
+      "generate": false,
+      "stream_id_present": false,
+      "previous_response_id_present": false,
+      "input_count": 0,
+      "input_shape": []
+    },
+    {
+      "case": "builtin-websocket-success",
+      "transport": "websocket-frame",
+      "path": "/responses",
+      "identity": {
+        "thread-id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+        "session-id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+        "originator": "codex_exec",
+        "metadata": {
+          "thread_id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+          "session_id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+          "history_initialization": "new",
+          "thread_source": "user",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "frame_identity": {
+        "thread_id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+        "session_id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+        "metadata": {
+          "thread_id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+          "session_id": "01a1a21a-50e5-7e83-bb33-f0ae1a6e74a3",
+          "history_initialization": "new",
+          "thread_source": "user",
+          "request_kind": "turn",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 10,
+      "body_keys": [
+        "client_metadata",
+        "include",
+        "input",
+        "model",
+        "parallel_tool_calls",
+        "prompt_cache_key",
+        "reasoning",
+        "store",
+        "stream",
+        "text",
+        "tool_choice",
+        "type"
+      ],
+      "client_metadata_keys": [
+        "mcp_attribution",
+        "root_turn_id",
+        "session_id",
+        "thread_id",
+        "turn_id",
+        "ws_request_header_x_openai_internal_codex_responses_lite",
+        "x-codex-installation-id",
+        "x-codex-turn-metadata",
+        "x-codex-window-id",
+        "x-codex-ws-stream-request-start-ms"
+      ],
+      "type": "response.create",
+      "stream_id_present": false,
+      "previous_response_id_present": false,
+      "input_count": 7,
+      "input_shape": [
+        {
+          "type": "additional_tools",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        }
+      ]
+    },
+    {
+      "case": "app-server-websocket-interleaved",
+      "transport": "http",
+      "method": "GET",
+      "path": "/plugins/featured",
+      "header_names": [
+        "accept",
+        "host",
+        "originator",
+        "user-agent"
+      ],
+      "identity": {
+        "originator": "codex_cli_rs",
+        "metadata": {}
+      },
+      "authorization_scheme": "none",
+      "body_keys": [],
+      "previous_response_id_present": false,
+      "input_count": null,
+      "input_shape": []
+    },
+    {
+      "case": "app-server-websocket-interleaved",
+      "transport": "websocket-upgrade",
+      "method": "GET",
+      "path": "/responses",
+      "header_names": [
+        "authorization",
+        "connection",
+        "host",
+        "openai-beta",
+        "originator",
+        "sec-websocket-extensions",
+        "sec-websocket-key",
+        "sec-websocket-version",
+        "session-id",
+        "thread-id",
+        "upgrade",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-529d-7152-aeea-9590050b185a",
+        "session-id": "01a1a21a-529d-7152-aeea-9590050b185a",
+        "originator": "codexrouter_protocol_probe",
+        "metadata": {
+          "thread_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+          "session_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+          "history_initialization": "new",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 11,
+      "authorization_scheme": "Bearer",
+      "accepted": true
+    },
+    {
+      "case": "app-server-websocket-interleaved",
+      "transport": "websocket-frame",
+      "path": "/responses",
+      "identity": {
+        "thread-id": "01a1a21a-529d-7152-aeea-9590050b185a",
+        "session-id": "01a1a21a-529d-7152-aeea-9590050b185a",
+        "originator": "codexrouter_protocol_probe",
+        "metadata": {
+          "thread_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+          "session_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+          "history_initialization": "new",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "frame_identity": {
+        "thread_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+        "session_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+        "metadata": {
+          "thread_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+          "session_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+          "history_initialization": "new",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 11,
+      "body_keys": [
+        "client_metadata",
+        "generate",
+        "include",
+        "input",
+        "model",
+        "parallel_tool_calls",
+        "prompt_cache_key",
+        "reasoning",
+        "store",
+        "stream",
+        "text",
+        "tool_choice",
+        "type"
+      ],
+      "client_metadata_keys": [
+        "mcp_attribution",
+        "session_id",
+        "thread_id",
+        "turn_id",
+        "ws_request_header_x_openai_internal_codex_responses_lite",
+        "x-codex-installation-id",
+        "x-codex-turn-metadata",
+        "x-codex-window-id",
+        "x-codex-ws-stream-request-start-ms"
+      ],
+      "type": "response.create",
+      "generate": false,
+      "stream_id_present": false,
+      "previous_response_id_present": false,
+      "input_count": 0,
+      "input_shape": []
+    },
+    {
+      "case": "app-server-websocket-interleaved",
+      "transport": "websocket-upgrade",
+      "method": "GET",
+      "path": "/responses",
+      "header_names": [
+        "authorization",
+        "connection",
+        "host",
+        "openai-beta",
+        "originator",
+        "sec-websocket-extensions",
+        "sec-websocket-key",
+        "sec-websocket-version",
+        "session-id",
+        "thread-id",
+        "upgrade",
+        "user-agent",
+        "version",
+        "x-client-request-id",
+        "x-codex-beta-features",
+        "x-codex-turn-metadata",
+        "x-codex-window-id"
+      ],
+      "identity": {
+        "thread-id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+        "session-id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+        "originator": "codexrouter_protocol_probe",
+        "metadata": {
+          "thread_id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+          "session_id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+          "history_initialization": "new",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 12,
+      "authorization_scheme": "Bearer",
+      "accepted": true
+    },
+    {
+      "case": "app-server-websocket-interleaved",
+      "transport": "websocket-frame",
+      "path": "/responses",
+      "identity": {
+        "thread-id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+        "session-id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+        "originator": "codexrouter_protocol_probe",
+        "metadata": {
+          "thread_id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+          "session_id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+          "history_initialization": "new",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "frame_identity": {
+        "thread_id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+        "session_id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+        "metadata": {
+          "thread_id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+          "session_id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+          "history_initialization": "new",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 12,
+      "body_keys": [
+        "client_metadata",
+        "generate",
+        "include",
+        "input",
+        "model",
+        "parallel_tool_calls",
+        "prompt_cache_key",
+        "reasoning",
+        "store",
+        "stream",
+        "text",
+        "tool_choice",
+        "type"
+      ],
+      "client_metadata_keys": [
+        "mcp_attribution",
+        "session_id",
+        "thread_id",
+        "turn_id",
+        "ws_request_header_x_openai_internal_codex_responses_lite",
+        "x-codex-installation-id",
+        "x-codex-turn-metadata",
+        "x-codex-window-id",
+        "x-codex-ws-stream-request-start-ms"
+      ],
+      "type": "response.create",
+      "generate": false,
+      "stream_id_present": false,
+      "previous_response_id_present": false,
+      "input_count": 0,
+      "input_shape": []
+    },
+    {
+      "case": "app-server-websocket-interleaved",
+      "transport": "websocket-frame",
+      "path": "/responses",
+      "identity": {
+        "thread-id": "01a1a21a-529d-7152-aeea-9590050b185a",
+        "session-id": "01a1a21a-529d-7152-aeea-9590050b185a",
+        "originator": "codexrouter_protocol_probe",
+        "metadata": {
+          "thread_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+          "session_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+          "history_initialization": "new",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "frame_identity": {
+        "thread_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+        "session_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+        "metadata": {
+          "thread_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+          "session_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+          "history_initialization": "new",
+          "request_kind": "turn",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 11,
+      "body_keys": [
+        "client_metadata",
+        "include",
+        "input",
+        "model",
+        "parallel_tool_calls",
+        "prompt_cache_key",
+        "reasoning",
+        "store",
+        "stream",
+        "text",
+        "tool_choice",
+        "type"
+      ],
+      "client_metadata_keys": [
+        "mcp_attribution",
+        "root_turn_id",
+        "session_id",
+        "thread_id",
+        "turn_id",
+        "ws_request_header_x_openai_internal_codex_responses_lite",
+        "x-codex-installation-id",
+        "x-codex-turn-metadata",
+        "x-codex-window-id",
+        "x-codex-ws-stream-request-start-ms"
+      ],
+      "type": "response.create",
+      "stream_id_present": false,
+      "previous_response_id_present": false,
+      "input_count": 7,
+      "input_shape": [
+        {
+          "type": "additional_tools",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        }
+      ]
+    },
+    {
+      "case": "app-server-websocket-interleaved",
+      "transport": "websocket-frame",
+      "path": "/responses",
+      "identity": {
+        "thread-id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+        "session-id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+        "originator": "codexrouter_protocol_probe",
+        "metadata": {
+          "thread_id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+          "session_id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+          "history_initialization": "new",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "frame_identity": {
+        "thread_id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+        "session_id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+        "metadata": {
+          "thread_id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+          "session_id": "01a1a21a-52d5-7f71-9117-0f72f1143bd3",
+          "history_initialization": "new",
+          "request_kind": "turn",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 12,
+      "body_keys": [
+        "client_metadata",
+        "include",
+        "input",
+        "model",
+        "parallel_tool_calls",
+        "prompt_cache_key",
+        "reasoning",
+        "store",
+        "stream",
+        "text",
+        "tool_choice",
+        "type"
+      ],
+      "client_metadata_keys": [
+        "mcp_attribution",
+        "root_turn_id",
+        "session_id",
+        "thread_id",
+        "turn_id",
+        "ws_request_header_x_openai_internal_codex_responses_lite",
+        "x-codex-installation-id",
+        "x-codex-turn-metadata",
+        "x-codex-window-id",
+        "x-codex-ws-stream-request-start-ms"
+      ],
+      "type": "response.create",
+      "stream_id_present": false,
+      "previous_response_id_present": false,
+      "input_count": 7,
+      "input_shape": [
+        {
+          "type": "additional_tools",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "developer",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        },
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        }
+      ]
+    },
+    {
+      "case": "app-server-websocket-interleaved",
+      "transport": "websocket-frame",
+      "path": "/responses",
+      "identity": {
+        "thread-id": "01a1a21a-529d-7152-aeea-9590050b185a",
+        "session-id": "01a1a21a-529d-7152-aeea-9590050b185a",
+        "originator": "codexrouter_protocol_probe",
+        "metadata": {
+          "thread_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+          "session_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+          "history_initialization": "new",
+          "request_kind": "prewarm",
+          "agent_name": "/root"
+        }
+      },
+      "frame_identity": {
+        "thread_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+        "session_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+        "metadata": {
+          "thread_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+          "session_id": "01a1a21a-529d-7152-aeea-9590050b185a",
+          "history_initialization": "new",
+          "request_kind": "turn",
+          "agent_name": "/root"
+        }
+      },
+      "connection_id": 11,
+      "body_keys": [
+        "client_metadata",
+        "include",
+        "input",
+        "model",
+        "parallel_tool_calls",
+        "previous_response_id",
+        "prompt_cache_key",
+        "reasoning",
+        "store",
+        "stream",
+        "text",
+        "tool_choice",
+        "type"
+      ],
+      "client_metadata_keys": [
+        "mcp_attribution",
+        "root_turn_id",
+        "session_id",
+        "thread_id",
+        "turn_id",
+        "ws_request_header_x_openai_internal_codex_responses_lite",
+        "x-codex-installation-id",
+        "x-codex-turn-metadata",
+        "x-codex-window-id",
+        "x-codex-ws-stream-request-start-ms"
+      ],
+      "type": "response.create",
+      "stream_id_present": false,
+      "previous_response_id_present": true,
+      "input_count": 1,
+      "input_shape": [
+        {
+          "type": "message",
+          "role": "user",
+          "has_call_id": false
+        }
+      ]
+    }
+  ]
+}
