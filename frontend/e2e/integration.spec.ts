@@ -1,0 +1,48 @@
+import { test, expect } from '@playwright/test'
+
+test('生产静态目录与真实 Go 管理 API 联调', async ({ page, context }) => {
+  const token = process.env.CODEXROUTER_E2E_TOKEN
+  if (!token) throw new Error('集成测试缺少专用引导令牌')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(`/#token=${token}`)
+  await expect(page.getByText('本地服务运行中')).toBeVisible()
+  await expect(page.getByRole('button', { name: '刷新', exact: true })).toBeEnabled()
+  expect(new URL(page.url()).hash).toBe('')
+  await expect(page.getByText('未验证', { exact: true })).toHaveCount(2)
+  const cookie = (await context.cookies()).find(x => x.name === 'codexrouter_session')
+  expect(cookie?.httpOnly).toBe(true)
+  expect(cookie?.sameSite).toBe('Strict')
+  expect(cookie?.path).toBe('/api/v1/')
+
+  await page.getByRole('button', { name: '上游与凭据' }).click()
+  await page.getByLabel('连接超时（毫秒）').fill('11000')
+  await page.getByRole('button', { name: '保存上游设置' }).click()
+  await expect(page.getByText('上游设置已保存。')).toBeVisible()
+  await expect(page.getByRole('button', { name: '保存上游设置' })).toBeEnabled()
+
+  await page.getByLabel('设置公司密钥').fill('synthetic-integration-company-key')
+  await page.getByRole('button', { name: '保存密钥' }).click()
+  await expect(page.getByText('公司密钥已保存到系统凭据存储。')).toBeVisible()
+  await expect(page.getByLabel('替换公司密钥')).toHaveValue('')
+  const stored = await page.evaluate(async () => (await fetch('/api/v1/credentials')).json())
+  expect(stored).toEqual({ company_key_configured: true })
+  expect(await page.content()).not.toContain('synthetic-integration-company-key')
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0])
+  await expect(page.getByRole('button', { name: '删除密钥' })).toBeEnabled()
+  await page.getByRole('button', { name: '删除密钥' }).click()
+  await page.getByRole('button', { name: '确认' }).click()
+  await expect(page.getByText('未配置', { exact: true })).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByText('本地服务运行中')).toBeVisible()
+  await expect(page.getByRole('button', { name: '刷新', exact: true })).toBeEnabled()
+  await page.getByRole('button', { name: '上游与凭据' }).click()
+  await expect(page.getByLabel('连接超时（毫秒）')).toHaveValue('11000')
+  await expect(page.getByText('未配置', { exact: true })).toBeVisible()
+  await page.screenshot({ path: 'test-results-integration/real-backend-settings.png', fullPage: true, animations: 'disabled' })
+
+  await context.clearCookies()
+  await page.getByRole('button', { name: '刷新', exact: true }).click()
+  await expect(page.getByText('管理认证已失效', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: '保存上游设置' })).toBeDisabled()
+})
