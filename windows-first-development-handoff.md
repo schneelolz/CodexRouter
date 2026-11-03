@@ -1,3 +1,5 @@
+> 历史资料：下文为原 Windows 首轮方案，保留供追溯。当前已按新的 Go + Vue 3 + TypeScript + Vite + Naive UI 方案实施，前端为独立静态目录，由 Go 同源托管，不嵌入可执行文件。当前交接与验收请阅读 docs/handoff.md、docs/verification.md、docs/acceptance-matrix.md。
+
 # CodexRouter：Windows 首轮开发交接
 
 记录日期：2026-11-03  

@@ -53,7 +53,7 @@ for (const [name, schema] of Object.entries(schemas)) {
 const localGofmt = path.join(process.env.LOCALAPPDATA ?? '', 'CodexRouter/toolchains/go/bin/gofmt.exe')
 const gofmt = process.env.GOFMT ?? (existsSync(localGofmt) ? localGofmt : 'gofmt')
 go = execFileSync(gofmt, [], { input: go, encoding: 'utf8' }).replace(/\r\n/g, '\n')
-const outputs = [['internal/api/types.gen.go', go], ['frontend/src/api/types.gen.ts', ts]]
+const outputs = [['internal/api/types.gen.go', go], ['frontend/src/api/types.gen.ts', ts.trimEnd() + '\n']]
 let changed = false
 for (const [relative, text] of outputs) {
   const filename = path.join(root, relative)

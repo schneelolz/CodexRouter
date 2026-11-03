@@ -111,4 +111,3 @@ export interface AuthInput {
 export interface AuthSession {
   csrf_token: string
 }
-
