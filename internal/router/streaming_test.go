@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"codexrouter/internal/api"
+	"codexrouter/internal/diaglog"
 )
 
 func liveRouter(t *testing.T, upstream string) (*Server, *httptest.Server) {
@@ -26,9 +27,12 @@ func liveRouter(t *testing.T, upstream string) (*Server, *httptest.Server) {
 		t.Fatal(err)
 	}
 	s, _, _ := newSecurityServer(t, func(o *Options) { o.UIDir = dir })
+	for _, id := range []string{BuiltinOfficialID, BuiltinCompanyID} {
+		if _, err := s.state.updateProvider(id, api.ProviderUpdateInput{Name: "合成线路", BaseURL: upstream, Model: ""}); err != nil {
+			t.Fatal(err)
+		}
+	}
 	c := s.state.config()
-	c.OfficialURL = upstream
-	c.CompanyURL = upstream
 	c.ConnectTimeoutMS = 100
 	c.HeaderTimeoutMS = 100
 	c.IdleTimeoutMS = 100
@@ -109,7 +113,7 @@ func TestCompanyIdentityIsolationRedirectAndNoReplay(t *testing.T) {
 		if r.Header.Get("Authorization") != "Bearer synthetic-company" {
 			t.Error("未使用公司合成凭据")
 		}
-		for _, name := range []string{"Cookie", "Chatgpt-Account-Id", "Openai-Organization", "Openai-Project", "Thread-Id", "Session-Id", "X-Codex-Turn-Metadata", "X-Forwarded-For", "Originator"} {
+		for _, name := range []string{"Cookie", "Chatgpt-Account-Id", "Openai-Organization", "Openai-Project", "Thread-Id", "Session-Id", "X-Codex-Turn-Metadata", "X-Forwarded-For", "Originator", "X-Client-Request-Id", "X-Codex-Window-Id", "X-Openai-Internal-Codex-Responses-Lite"} {
 			if r.Header.Get(name) != "" {
 				t.Errorf("公司收到官方/本地身份头 %s", name)
 			}
@@ -121,7 +125,7 @@ func TestCompanyIdentityIsolationRedirectAndNoReplay(t *testing.T) {
 	s, host := liveRouter(t, up.URL)
 	_ = s.creds.Set("company", "synthetic-company")
 	cfg := s.state.config()
-	cfg.DefaultRoute = api.RouteCompany
+	cfg.DefaultProviderID = BuiltinCompanyID
 	if err := s.state.saveConfig(cfg); err != nil {
 		t.Fatal(err)
 	}
@@ -131,6 +135,9 @@ func TestCompanyIdentityIsolationRedirectAndNoReplay(t *testing.T) {
 	r.Header.Set("Chatgpt-Account-Id", "synthetic-account")
 	r.Header.Set("Openai-Organization", "synthetic-org")
 	r.Header.Set("Originator", "synthetic-client")
+	r.Header.Set("X-Client-Request-Id", "synthetic-request")
+	r.Header.Set("X-Codex-Window-Id", "synthetic-window")
+	r.Header.Set("X-Openai-Internal-Codex-Responses-Lite", "true")
 	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	resp, err := client.Do(r)
 	if err != nil {
@@ -279,8 +286,14 @@ func TestNetworkFailuresRemainLocalAndRecover(t *testing.T) {
 	closed.Close()
 	for _, test := range []struct{ base, code string }{{"http://" + address, "UPSTREAM_UNREACHABLE"}, {tlsUp.URL, "UPSTREAM_TLS_FAILED"}, {"https://codexrouter-does-not-exist.invalid", "UPSTREAM_DNS_FAILED"}} {
 		s, host := liveRouter(t, test.base)
+		// 此处验证错误类型而非超时速度；留出Windows证书初始化和race调度时间。
+		cfg := s.state.config()
+		cfg.ConnectTimeoutMS, cfg.HeaderTimeoutMS, cfg.IdleTimeoutMS, cfg.WriteTimeoutMS = 3000, 3000, 3000, 3000
+		if err := s.state.saveConfig(cfg); err != nil {
+			t.Fatal(err)
+		}
 		if test.code == "UPSTREAM_DNS_FAILED" {
-			tr := s.client(api.RouteOfficial, s.state.config()).Transport.(*http.Transport)
+			tr := s.client(BuiltinOfficialID, s.state.config()).Transport.(*http.Transport)
 			tr.DialContext = func(context.Context, string, string) (net.Conn, error) {
 				return nil, &net.DNSError{Err: "synthetic NXDOMAIN", Name: "synthetic.invalid", IsNotFound: true}
 			}
@@ -343,8 +356,21 @@ func TestFaultRecovery100Cycles(t *testing.T) {
 	defer up.Close()
 	s, host := liveRouter(t, up.URL)
 	cfg := s.state.config()
-	cfg.HeaderTimeoutMS = 500
+	// 故障恢复与健康探测并行，使用3秒建连/响应头预算容纳整套检查的调度延迟。
+	cfg.ConnectTimeoutMS = 3000
+	cfg.HeaderTimeoutMS = 3000
+	cfg.WriteTimeoutMS = 3000
 	cfg.IdleTimeoutMS = 200
+	logDirectory := t.TempDir()
+	if evidenceRoot := os.Getenv("CODEXROUTER_VERIFY_LOG_DIR"); evidenceRoot != "" {
+		logDirectory = filepath.Join(evidenceRoot, "fault-cycles-logs")
+	}
+	logger, err := diaglog.Open(logDirectory, "fault-cycles")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.log = logger
+	defer logger.Close()
 	if err := s.state.saveConfig(cfg); err != nil {
 		t.Fatal(err)
 	}

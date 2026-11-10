@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { spawn } from 'node:child_process';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -12,6 +12,8 @@ const work = path.join(root, 'work');
 await mkdir(home); await mkdir(work);
 await writeFile(path.join(home, 'auth.json'), JSON.stringify({ OPENAI_API_KEY: 'synthetic-local-probe-not-a-real-key' }));
 const records = [];
+const children = new Set();
+const processIDs = [];
 let currentCase = '';
 let responseCounter = 0;
 let acceptWebSockets = false;
@@ -26,11 +28,15 @@ function identity(req) {
 const server = http.createServer(async (req, res) => {
   const chunks = []; for await (const chunk of req) chunks.push(chunk);
   let body = {}; try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch {}
-  records.push({ case: currentCase, transport: 'http', method: req.method, path: new URL(req.url, 'http://localhost').pathname,
+  const record = { case: currentCase, transport: 'http', method: req.method, path: new URL(req.url, 'http://localhost').pathname,
     header_names: Object.keys(req.headers).sort(), identity: identity(req),
     authorization_scheme: req.headers.authorization?.split(' ')[0] ?? 'none', body_keys: Object.keys(body).sort(),
     previous_response_id_present: Boolean(body.previous_response_id), input_count: Array.isArray(body.input) ? body.input.length : null,
-    input_shape: Array.isArray(body.input) ? body.input.map(item => ({ type:item.type, role:item.role, has_call_id:Boolean(item.call_id) })) : [] });
+    input_shape: Array.isArray(body.input) ? body.input.map(item => ({ type:item.type, role:item.role, has_call_id:Boolean(item.call_id) })) : [],
+    metadata_field_names: Object.keys((() => { try { return JSON.parse(req.headers['x-codex-turn-metadata'] ?? '{}'); } catch { return {}; } })()).sort(),
+    response_status: null, sse_completed: false };
+  records.push(record);
+  res.on('finish', () => { record.response_status = res.statusCode; });
   if (req.method === 'GET' && req.url.startsWith('/models')) { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ models: [] })); return; }
   if (!req.url.split('?')[0].endsWith('/responses')) { res.writeHead(404); res.end('{}'); return; }
   const id = `resp_synthetic_${++responseCounter}`;
@@ -46,7 +52,7 @@ const server = http.createServer(async (req, res) => {
   event('response.output_text.done', { item_id: item.id, output_index: 0, content_index: 0, text: 'synthetic probe complete' });
   event('response.content_part.done', { item_id: item.id, output_index: 0, content_index: 0, part: item.content[0] });
   event('response.output_item.done', { output_index: 0, item });
-  event('response.completed', { response }); res.end();
+  event('response.completed', { response }); record.sse_completed = true; res.end();
 });
 server.on('upgrade', (req, socket) => {
   const connectionId = ++connectionCounter;
@@ -101,15 +107,18 @@ server.on('upgrade', (req, socket) => {
   });
 });
 const sockets = new Set(); server.on('connection', socket => { sockets.add(socket); socket.on('close', () => sockets.delete(socket)); });
-await new Promise((resolve, reject) => { server.once('error', reject); server.listen(19878, '127.0.0.1', resolve); });
+await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
+const port = server.address().port;
+const baseURL = `http://127.0.0.1:${port}`;
 const exe = process.env.CODEX_PROBE_EXE ?? path.join(process.env.LOCALAPPDATA, 'Programs', 'OpenAI', 'Codex', 'bin', 'codex.exe');
 const env = { ...process.env, CODEX_HOME: home, OPENAI_API_KEY: 'synthetic-local-probe-not-a-real-key', OTEL_SDK_DISABLED: 'true' };
-for (const key of Object.keys(env)) if (/^(HTTP_PROXY|HTTPS_PROXY|ALL_PROXY|OPENAI_BASE_URL|CODEX_API_KEY|CHATGPT_ACCESS_TOKEN)$/i.test(key)) delete env[key];
+for (const key of Object.keys(env)) if (/^(HTTP_PROXY|HTTPS_PROXY|ALL_PROXY|OPENAI_BASE_URL|CODEX_API_KEY|CHATGPT_ACCESS_TOKEN|CODEX_APP_SERVER_OPENAI_BASE_URL|CODEX_APP_SERVER_CHATGPT_BASE_URL)$/i.test(key)) delete env[key];
 const cases = [];
 async function run(name, action = [], extra = []) {
   currentCase = name;
-  const args = ['exec', ...action, '--skip-git-repo-check', '--ignore-user-config', '--ignore-rules', '--json', '-c', 'model_provider="openai"', '-c', 'openai_base_url="http://127.0.0.1:19878"', '-c', 'chatgpt_base_url="http://127.0.0.1:19878"', '-c', 'web_search="disabled"', '-c', 'analytics.enabled=false', '-c', 'feedback.enabled=false', ...extra, 'Return only the synthetic probe result. Do not use tools.'];
+  const args = ['--no-daemon', 'exec', ...action, '--skip-git-repo-check', '--ignore-user-config', '--ignore-rules', '--json', '-c', 'model_provider="openai"', '-c', `openai_base_url="${baseURL}"`, '-c', `chatgpt_base_url="${baseURL}"`, '-c', 'web_search="disabled"', '-c', 'analytics.enabled=false', '-c', 'feedback.enabled=false', ...extra, 'Return only the synthetic probe result. Do not use tools.'];
   const child = spawn(exe, args, { cwd: work, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  processIDs.push(child.pid); children.add(child); child.once('exit', () => children.delete(child));
   let output = '', stderr = ''; child.stdout.on('data', d => { output += d; }); child.stderr.on('data', d => { stderr += d; });
   const timer = setTimeout(() => child.kill(), 25000);
   const code = await new Promise(resolve => { child.on('error', () => resolve('spawn-error')); child.on('exit', resolve); }); clearTimeout(timer);
@@ -121,9 +130,22 @@ async function run(name, action = [], extra = []) {
 async function appServerProbe(transport) {
   currentCase = `app-server-${transport}-interleaved`;
   const before = records.length;
-  const child = spawn(exe, ['app-server', '--stdio', '-c', 'model_provider="openai"', '-c', 'openai_base_url="http://127.0.0.1:19878"', '-c', 'chatgpt_base_url="http://127.0.0.1:19878"', '-c', 'web_search="disabled"', '-c', 'analytics.enabled=false', '-c', 'feedback.enabled=false'], { cwd: work, env, windowsHide:true, stdio:['pipe','pipe','pipe'] });
+  const child = spawn(exe, ['app-server', '--stdio', '-c', 'model_provider="openai"', '-c', `openai_base_url="${baseURL}"`, '-c', `chatgpt_base_url="${baseURL}"`, '-c', 'web_search="disabled"', '-c', 'analytics.enabled=false', '-c', 'feedback.enabled=false'], { cwd: work, env, windowsHide:true, stdio:['pipe','pipe','pipe'] });
+  processIDs.push(child.pid); children.add(child); child.once('exit', () => children.delete(child));
   let buffer='', stderr='', next=0;
   const pending=new Map(), turns=new Map(), completed=[];
+  let terminalError;
+  function failProbe(error) {
+    terminalError ??= error;
+    for (const p of pending.values()) p.reject(terminalError);
+    for (const turn of turns.values()) turn.reject(terminalError);
+    pending.clear(); turns.clear();
+  }
+  const exited = new Promise(resolve => {
+    child.once('error', error => { failProbe(error); resolve(); });
+    child.once('exit', () => { failProbe(new Error('app-server-exited')); resolve(); });
+  });
+  child.stdin.on('error', failProbe);
   child.stderr.on('data', d=>{stderr+=d;});
   child.stdout.on('data',chunk=>{
     buffer+=chunk;
@@ -132,12 +154,12 @@ async function appServerProbe(transport) {
       const line=buffer.slice(0,lineEnd); buffer=buffer.slice(lineEnd+1);
       let msg;try{msg=JSON.parse(line);}catch{continue;}
       if (msg.id && pending.has(msg.id)) { const p=pending.get(msg.id);pending.delete(msg.id);msg.error?p.reject(new Error(msg.error.message)):p.resolve(msg.result); }
-      if (msg.method==='turn/completed') { const id=msg.params.turn.id; completed.push({thread_id:msg.params.threadId,turn_id:id,status:msg.params.turn.status}); turns.get(id)?.();turns.delete(id); }
+      if (msg.method==='turn/completed') { const id=msg.params.turn.id; completed.push({thread_id:msg.params.threadId,turn_id:id,status:msg.params.turn.status}); turns.get(id)?.resolve();turns.delete(id); }
     }
   });
-  const rpc=(method,params)=>new Promise((resolve,reject)=>{const id=++next;pending.set(id,{resolve,reject});child.stdin.write(JSON.stringify({jsonrpc:'2.0',id,method,params})+'\n');});
-  const waitTurn=id=>completed.some(t=>t.turn_id===id)?Promise.resolve():new Promise(resolve=>turns.set(id,resolve));
-  const timer=setTimeout(()=>{child.kill();for(const p of pending.values())p.reject(new Error('probe-timeout'));for(const done of turns.values())done();},25000);
+  const rpc=(method,params)=>terminalError ? Promise.reject(terminalError) : new Promise((resolve,reject)=>{const id=++next;pending.set(id,{resolve,reject});child.stdin.write(JSON.stringify({jsonrpc:'2.0',id,method,params})+'\n');});
+  const waitTurn=id=>terminalError ? Promise.reject(terminalError) : completed.some(t=>t.turn_id===id)?Promise.resolve():new Promise((resolve,reject)=>turns.set(id,{resolve,reject}));
+  const timer=setTimeout(()=>{failProbe(new Error('probe-timeout'));child.kill();},25000);
   try {
     await rpc('initialize',{clientInfo:{name:'codexrouter_protocol_probe',version:'1.0.0'},capabilities:{experimentalApi:true}});
     child.stdin.write(JSON.stringify({jsonrpc:'2.0',method:'initialized',params:{}})+'\n');
@@ -149,10 +171,16 @@ async function appServerProbe(transport) {
     const ta2=await rpc('turn/start',{threadId:a.thread.id,input:[{type:'text',text:'Return second synthetic result. Do not use tools.'}]});
     await waitTurn(ta2.turn.id);
     cases.push({case:currentCase,thread_ids:[a.thread.id,b.thread.id],completed_turns:completed,request_count:records.length-before});
-  } catch(error) { cases.push({case:currentCase,error:String(error.message).slice(0,160),request_count:records.length-before}); }
-  finally {clearTimeout(timer);child.kill();await new Promise(resolve=>child.once('exit',resolve));}
+  } catch { cases.push({case:currentCase,error:'app-server-probe-failed',request_count:records.length-before}); }
+  finally {clearTimeout(timer);child.kill();await exited;}
 }
 try {
+  const versionChild = spawn(exe, ['--version'], { cwd: work, env, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+  processIDs.push(versionChild.pid); children.add(versionChild); versionChild.once('exit', () => children.delete(versionChild));
+  let actualVersion = '';
+  versionChild.stdout.on('data', data => { if (actualVersion.length < 256) actualVersion += data; });
+  const versionExit = await new Promise(resolve => { versionChild.once('error', () => resolve(-1)); versionChild.once('close', resolve); });
+  if (versionExit !== 0 || !/^codex-cli 0\.166\.0\s*$/.test(actualVersion)) throw new Error('此探针仅验收 codex-cli 0.166.0');
   const first = await run('builtin-default');
   const second = await run('builtin-websockets-false', [], ['-c', 'model_providers.openai.supports_websockets=false']);
   await run('builtin-retry-override-rejected', [], ['-c', 'model_providers.openai.request_max_retries=0']);
@@ -164,7 +192,7 @@ try {
     await run('resume-original-after-other-thread', ['resume', thread], []);
     server.closeAllConnections(); for (const socket of sockets) socket.destroy();
     await new Promise(resolve=>server.close(resolve));
-    await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(19878,'127.0.0.1',resolve);});
+    await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});
     await run('resume-after-receiver-restart', ['resume', thread], []);
   }
   await appServerProbe('sse');
@@ -182,10 +210,18 @@ try {
     fork_identifies_parent:records.some(r=>r.case==='fork-with-history'&&r.identity.metadata.history_initialization==='cold_fork'&&r.identity.metadata.forked_from_thread_id===thread),
   };
   if(Object.values(checks).some(ok=>!ok))process.exitCode=1;
-  const evidence = { codex_version: '0.166.0', provider: 'openai', synthetic_only: true, checks, cases, records };
-  const out = path.resolve('docs/protocol-evidence.json'); await mkdir(path.dirname(out), { recursive: true }); await writeFile(out, JSON.stringify(evidence, null, 2)+'\n');
-  console.log(JSON.stringify({ output: out, checks, cases }, null, 2));
+  const hashID = id => typeof id === 'string' ? `sha256:${createHash('sha256').update(id).digest('hex')}` : id;
+  function redact(value, key = '') {
+    if (Array.isArray(value)) return value.map(item => /^(thread_ids|turn_ids)$/.test(key) ? hashID(item) : redact(item));
+    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k,v]) => [k, redact(v,k)]));
+    return /^(thread[-_]id|session[-_]id|turn_id|forked_from_thread_id|parent_thread_id|root_thread_id|session_tree_root_id)$/.test(key) ? hashID(value) : value;
+  }
+  const evidence = redact({ codex_version: '0.166.0', cli_sha256: createHash('sha256').update(await readFile(exe)).digest('hex'), provider: 'openai', synthetic_only: true, desktop_verified: false, port, process_ids: processIDs, isolated_home: home, isolated_work: work, checks, cases, records });
+  const out = path.resolve(process.env.CODEX_PROBE_OUTPUT ?? `artifacts/verification/protocol-${new Date().toISOString().replaceAll(':','-')}/protocol-evidence.json`);
+  await mkdir(path.dirname(out), { recursive: true }); await writeFile(out, JSON.stringify(evidence, null, 2)+'\n');
+  console.log(JSON.stringify({ output: out, checks, cases: evidence.cases }, null, 2));
 } finally {
+  for (const child of children) child.kill();
   server.closeAllConnections(); for (const socket of sockets) socket.destroy(); await new Promise(resolve => server.close(resolve));
   if(path.dirname(root)===tmpdir()&&path.basename(root).startsWith('codexrouter-protocol-'))await rm(root,{recursive:true,force:true,maxRetries:10,retryDelay:200});
 }

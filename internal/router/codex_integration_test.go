@@ -17,8 +17,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"codexrouter/internal/api"
 )
 
 func TestIsolatedCodexCLIRoutesNewResumeForkAndRestart(t *testing.T) {
@@ -128,10 +126,10 @@ func TestIsolatedCodexCLIRoutesNewResumeForkAndRestart(t *testing.T) {
 		env = append(env, entry)
 	}
 	env = append(env, "CODEX_HOME="+home, "OPENAI_API_KEY="+officialKey, "OTEL_SDK_DISABLED=true")
-	run := func(label string, action []string, want api.Route) string {
+	run := func(label string, action []string, want string) string {
 		t.Helper()
 		beforeOfficial, beforeCompany := officialCalls.Load(), companyCalls.Load()
-		args := append([]string{"exec"}, action...)
+		args := append([]string{"--no-daemon", "exec"}, action...)
 		args = append(args, "--skip-git-repo-check", "--ignore-user-config", "--ignore-rules", "--json", "-c", `model_provider="openai"`, "-c", `openai_base_url="`+host.URL+`"`, "-c", `chatgpt_base_url="`+host.URL+`"`, "-c", `web_search="disabled"`, "-c", "analytics.enabled=false", "-c", "feedback.enabled=false", "Return only the synthetic probe result. Do not use tools.")
 		ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
 		defer cancel()
@@ -167,7 +165,7 @@ func TestIsolatedCodexCLIRoutesNewResumeForkAndRestart(t *testing.T) {
 			shapeMu.Unlock()
 			t.Fatalf("隔离 CLI 阶段 %s 失败：exit_success=%t timeout=%t completed=%t official_calls=%d company_calls=%d diagnostic_codes=%v pending=%d input_shape=%v（不输出原始日志）", label, err == nil, ctx.Err() != nil, completed, official, company, codes, len(s.state.sessions().Pending), shape)
 		}
-		if (want == api.RouteOfficial && (official < 1 || company != 0)) || (want == api.RouteCompany && (company < 1 || official != 0)) {
+		if (want == BuiltinOfficialID && (official < 1 || company != 0)) || (want == BuiltinCompanyID && (company < 1 || official != 0)) {
 			t.Fatalf("隔离 CLI 阶段 %s 路由错误：official_calls=%d company_calls=%d", label, official, company)
 		}
 		if leakedIdentity.Load() {
@@ -177,20 +175,20 @@ func TestIsolatedCodexCLIRoutesNewResumeForkAndRestart(t *testing.T) {
 		t.Logf("阶段=%s completed=true official_physical_calls=%d company_physical_calls=%d", label, official, company)
 		return thread
 	}
-	original := run("official-new", nil, api.RouteOfficial)
+	original := run("official-new", nil, BuiltinOfficialID)
 	config = s.state.config()
-	config.DefaultRoute = api.RouteCompany
+	config.DefaultProviderID = BuiltinCompanyID
 	if err := s.state.saveConfig(config); err != nil {
 		t.Fatal(err)
 	}
-	if resumed := run("official-resume-after-default-switch", []string{"resume", original}, api.RouteOfficial); resumed != original {
+	if resumed := run("official-resume-after-default-switch", []string{"resume", original}, BuiltinOfficialID); resumed != original {
 		t.Fatal("CLI resume 改变原线程标识")
 	}
-	company := run("company-new", nil, api.RouteCompany)
+	company := run("company-new", nil, BuiltinCompanyID)
 	if company == original {
 		t.Fatal("CLI 独立新线程复用了原线程标识")
 	}
-	child := run("official-fork-known-parent", []string{"fork", original}, api.RouteOfficial)
+	child := run("official-fork-known-parent", []string{"fork", original}, BuiltinOfficialID)
 	if child == original || child == company {
 		t.Fatal("CLI fork 未创建独立线程标识")
 	}
@@ -200,7 +198,7 @@ func TestIsolatedCodexCLIRoutesNewResumeForkAndRestart(t *testing.T) {
 	}
 	// 前一 CLI 已退出且所有请求完成，在同地址恢复持久状态以独立验证重启识别。
 	s.state = reloaded
-	if resumed := run("official-resume-after-state-reload", []string{"resume", original}, api.RouteOfficial); resumed != original {
+	if resumed := run("official-resume-after-state-reload", []string{"resume", original}, BuiltinOfficialID); resumed != original {
 		t.Fatal("状态重载后 CLI resume 改变原线程标识")
 	}
 	bindings := s.state.sessions().Bindings
@@ -208,11 +206,11 @@ func TestIsolatedCodexCLIRoutesNewResumeForkAndRestart(t *testing.T) {
 		t.Fatalf("隔离 CLI 应形成三个固定绑定，实际 %d", len(bindings))
 	}
 	for _, binding := range bindings {
-		want := api.RouteOfficial
+		want := BuiltinOfficialID
 		if binding.ID == company {
-			want = api.RouteCompany
+			want = BuiltinCompanyID
 		}
-		if binding.Route != want {
+		if binding.ProviderID != want {
 			t.Fatal("CLI 集成的持久绑定线路错误")
 		}
 	}

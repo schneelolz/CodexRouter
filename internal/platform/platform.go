@@ -2,10 +2,12 @@
 package platform
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net"
 	"net/url"
+	"os"
 	"regexp"
 )
 
@@ -24,6 +26,17 @@ type Credentials interface {
 	// Delete 删除凭据；重复删除保持幂等。
 	Delete(name string) error
 }
+
+// Message 显示本机运行提示；Windows在初始化时安装原生实现。
+func Message(title, text string, isError bool) { messageImpl(title, text, isError) }
+
+// Tray 运行托盘循环；非Windows明确返回不支持。
+func Tray(ctx context.Context, open func() error, quit func()) error {
+	return trayImpl(ctx, open, quit)
+}
+
+var messageImpl = func(title, text string, _ bool) { fmt.Fprintln(os.Stderr, title+": "+text) }
+var trayImpl = func(context.Context, func() error, func()) error { return ErrUnsupported }
 
 var credentialName = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,64}$`)
 

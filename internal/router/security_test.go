@@ -271,7 +271,8 @@ func TestBootstrapIsSingleUseExpiringAndSessionBound(t *testing.T) {
 func TestHostOriginCSRFAndForwardedHeaders(t *testing.T) {
 	s, _, _ := newSecurityServer(t, nil)
 	cookie, csrf := securityLogin(t, s)
-	config, _ := json.Marshal(s.state.config())
+	cfg := s.state.config()
+	config, _ := json.Marshal(api.ConfigInput{DefaultProviderID: cfg.DefaultProviderID, ConnectTimeoutMS: cfg.ConnectTimeoutMS, HeaderTimeoutMS: cfg.HeaderTimeoutMS, IdleTimeoutMS: cfg.IdleTimeoutMS, WriteTimeoutMS: cfg.WriteTimeoutMS, MaxConcurrent: cfg.MaxConcurrent})
 	for _, test := range []struct {
 		name   string
 		host   string
@@ -323,11 +324,11 @@ func TestCredentialsNeverReturnSecretsAndFailuresAreExplicit(t *testing.T) {
 	s, p, creds := newSecurityServer(t, nil)
 	cookie, csrf := securityLogin(t, s)
 	const secret = "synthetic-company-key-never-return"
-	w := securityRequest(s, securityRequestOptions{method: http.MethodPut, path: "/api/v1/credentials", body: `{"key":"` + secret + `"}`, origin: "http://" + s.authority, csrf: csrf, cookie: cookie})
-	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"company_key_configured":true`) || strings.Contains(w.Body.String(), secret) {
+	w := securityRequest(s, securityRequestOptions{method: http.MethodPut, path: "/api/v1/credentials/company", body: `{"key":"` + secret + `"}`, origin: "http://" + s.authority, csrf: csrf, cookie: cookie})
+	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"configured":true`) || strings.Contains(w.Body.String(), secret) {
 		t.Fatal("凭据写入响应未限定为配置状态")
 	}
-	for _, path := range []string{"/api/v1/credentials", "/api/v1/config", "/api/v1/status", "/api/v1/diagnostics"} {
+	for _, path := range []string{"/api/v1/credentials", "/api/v1/providers", "/api/v1/config", "/api/v1/status", "/api/v1/diagnostics"} {
 		w := securityRequest(s, securityRequestOptions{path: path, cookie: cookie})
 		if w.Code != http.StatusOK || strings.Contains(w.Body.String(), secret) {
 			t.Fatalf("凭据泄漏或管理读取失败: %s", path)
@@ -339,16 +340,18 @@ func TestCredentialsNeverReturnSecretsAndFailuresAreExplicit(t *testing.T) {
 	}
 	for _, test := range []struct {
 		method string
+		path   string
 		set    func(error)
 	}{
-		{http.MethodGet, func(err error) { creds.getErr = err }},
-		{http.MethodPut, func(err error) { creds.setErr = err }},
-		{http.MethodDelete, func(err error) { creds.deleteErr = err }},
+		{http.MethodGet, "/api/v1/providers", func(err error) { creds.getErr = err }},
+		{http.MethodGet, "/api/v1/credentials", func(err error) { creds.getErr = err }},
+		{http.MethodPut, "/api/v1/credentials/company", func(err error) { creds.setErr = err }},
+		{http.MethodDelete, "/api/v1/credentials/company", func(err error) { creds.deleteErr = err }},
 	} {
 		creds.mu.Lock()
 		test.set(errors.New("synthetic backend failure " + secret))
 		creds.mu.Unlock()
-		w := securityRequest(s, securityRequestOptions{method: test.method, path: "/api/v1/credentials", body: `{"key":"replacement"}`, origin: "http://" + s.authority, csrf: csrf, cookie: cookie})
+		w := securityRequest(s, securityRequestOptions{method: test.method, path: test.path, body: `{"key":"replacement"}`, origin: "http://" + s.authority, csrf: csrf, cookie: cookie})
 		if w.Code != http.StatusServiceUnavailable || !strings.Contains(w.Body.String(), "CREDENTIAL_UNAVAILABLE") || strings.Contains(w.Body.String(), secret) {
 			t.Fatalf("凭据后端失败未被安全报告: %d %s", w.Code, w.Body.String())
 		}
@@ -356,12 +359,18 @@ func TestCredentialsNeverReturnSecretsAndFailuresAreExplicit(t *testing.T) {
 		test.set(nil)
 		creds.mu.Unlock()
 	}
-	w = securityRequest(s, securityRequestOptions{method: http.MethodDelete, path: "/api/v1/credentials", origin: "http://" + s.authority, csrf: csrf, cookie: cookie})
-	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"company_key_configured":false`) {
+	if w := securityRequest(s, securityRequestOptions{method: http.MethodPut, path: "/api/v1/credentials/official", body: `{"key":"replacement"}`, origin: "http://" + s.authority, csrf: csrf, cookie: cookie}); w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), "PROVIDER_NOT_API_KEY") {
+		t.Fatal("官方转发供应商接受了 API 密钥")
+	}
+	w = securityRequest(s, securityRequestOptions{method: http.MethodDelete, path: "/api/v1/credentials/company", origin: "http://" + s.authority, csrf: csrf, cookie: cookie})
+	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"configured":false`) {
 		t.Fatal("凭据删除未返回未配置状态")
 	}
+	w = securityRequest(s, securityRequestOptions{path: "/api/v1/credentials", cookie: cookie})
+	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"configured":false`) || strings.Contains(w.Body.String(), "official") {
+		t.Fatal("凭据列表未限定为密钥供应商状态")
+	}
 }
-
 func TestCredentialBackendFailurePreventsServerStartup(t *testing.T) {
 	for _, creds := range []*testCredentials{{getErr: errors.New("unavailable")}, {setErr: errors.New("unavailable")}} {
 		s, err := New(Options{Store: &testPersistence{}, Credentials: creds, Authority: "127.0.0.1:18788"})
@@ -386,16 +395,16 @@ func TestMalformedManagementJSONRejected(t *testing.T) {
 		{`{"key":"synthetic"} {}`, "application/json", http.StatusBadRequest},
 		{`{"key":"synthetic"}`, "text/plain", http.StatusUnsupportedMediaType},
 		{`{"key":"` + strings.Repeat("x", 65536) + `"}`, "application/json", http.StatusBadRequest},
-		{`{"key":"line\nbreak"}`, "application/json", http.StatusBadRequest},
+		{`{"key":"line
+break"}`, "application/json", http.StatusBadRequest},
 		{`{"key":""}`, "application/json", http.StatusBadRequest},
 	} {
-		w := securityRequest(s, securityRequestOptions{method: http.MethodPut, path: "/api/v1/credentials", body: test.body, contentType: test.contentType, origin: "http://" + s.authority, csrf: csrf, cookie: cookie})
+		w := securityRequest(s, securityRequestOptions{method: http.MethodPut, path: "/api/v1/credentials/company", body: test.body, contentType: test.contentType, origin: "http://" + s.authority, csrf: csrf, cookie: cookie})
 		if w.Code != test.status {
 			t.Fatalf("非法 JSON/密钥返回 %d，期望 %d", w.Code, test.status)
 		}
 	}
 }
-
 func TestStaticIsolationTraversalAndNoAPIFallback(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "index.html"), []byte("<main>synthetic-ui</main>"), 0600); err != nil {
@@ -456,15 +465,20 @@ func TestDiagnosticsAreBoundedAndUpstreamStartsUnverified(t *testing.T) {
 	cookie, _ := securityLogin(t, s)
 	w := securityRequest(s, securityRequestOptions{path: "/api/v1/status", cookie: cookie})
 	var status api.Status
-	if err := json.Unmarshal(w.Body.Bytes(), &status); err != nil || status.Upstreams.Official.Result != "unverified" || status.Upstreams.Company.Result != "unverified" || status.Upstreams.Official.CheckedAt != "" {
-		t.Fatal("未发生上游请求时不应报告上游正常")
+	if err := json.Unmarshal(w.Body.Bytes(), &status); err != nil || len(status.Upstreams) != 2 {
+		t.Fatal("状态接口未列出全部供应商")
+	}
+	for _, item := range status.Upstreams {
+		if item.Result != "unverified" || item.CheckedAt != "" || item.Code != "" {
+			t.Fatal("未发生上游请求时不应报告上游正常")
+		}
 	}
 	for range 230 {
-		s.record(api.RouteOfficial, "SYNTHETIC_FAILURE", false)
+		s.record(BuiltinOfficialID, "SYNTHETIC_FAILURE", false)
 	}
 	w = securityRequest(s, securityRequestOptions{path: "/api/v1/diagnostics", cookie: cookie})
 	var diagnostics api.Diagnostics
-	if err := json.Unmarshal(w.Body.Bytes(), &diagnostics); err != nil || len(diagnostics.Items) != 200 {
-		t.Fatal("近期诊断未遵守数量边界")
+	if err := json.Unmarshal(w.Body.Bytes(), &diagnostics); err != nil || len(diagnostics.Items) != 200 || diagnostics.Items[0].ProviderID != BuiltinOfficialID {
+		t.Fatal("近期诊断未遵守数量边界或缺少供应商标识")
 	}
 }

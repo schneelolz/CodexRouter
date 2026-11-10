@@ -6,6 +6,7 @@
 /frontend/test-results/
 /frontend/test-results-integration/
 /frontend/playwright-report/
+/test-results/
 *.exe
 *.test
 *.log

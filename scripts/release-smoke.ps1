@@ -14,7 +14,7 @@ $dataDirectories = [Collections.Generic.List[string]]::new()
 $httpHandler = [Net.Http.HttpClientHandler]::new()
 $httpHandler.UseProxy = $false
 $client = [Net.Http.HttpClient]::new($httpHandler)
-$client.Timeout = [TimeSpan]::FromSeconds(2)
+$client.Timeout = [TimeSpan]::FromSeconds(10)
 function Free-Port {
     $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
     $listener.Start()
@@ -37,12 +37,14 @@ function Start-Isolated([string[]]$Arguments) {
     return $entry
 }
 function Wait-Healthy($Entry, [string]$BaseURL) {
-    for ($attempt = 0; $attempt -lt 100; $attempt++) {
+    $healthDeadline = [DateTime]::UtcNow.AddSeconds(30)
+    while ([DateTime]::UtcNow -lt $healthDeadline) {
         if ($Entry.process.HasExited) { throw "本任务进程启动失败：$($Entry.error.GetAwaiter().GetResult())" }
         try {
             $response = $client.GetAsync("$BaseURL/healthz").GetAwaiter().GetResult()
             try { if ([int]$response.StatusCode -eq 200) { return } } finally { $response.Dispose() }
         } catch [Net.Http.HttpRequestException] { }
+        catch [Threading.Tasks.TaskCanceledException] { }
         Start-Sleep -Milliseconds 50
     }
     throw '等待本地健康检查超时。'
@@ -97,10 +99,24 @@ try {
     Stop-Isolated $hosted
     $results.Add(@{ check = '独立静态托管及运行时页面替换，无需重新编译'; passed = $true })
     $results.Add(@{ check = '前台 quit 限时正常退出'; passed = $true })
+    $runtimeLog = Join-Path $data 'logs/router.log'
+    if (-not (Test-Path -LiteralPath $runtimeLog)) { throw '实际程序没有生成诊断日志。' }
+    $runtimeRows = @(Get-Content -LiteralPath $runtimeLog | ForEach-Object { $_ | ConvertFrom-Json })
+    $latestRun = $runtimeRows[-1].run_id
+    $latestEvents = @($runtimeRows | Where-Object { $_.run_id -eq $latestRun })
+    foreach ($eventName in @('process_start', 'process_ready', 'process_stop', 'auth_rejected')) {
+        if (-not ($latestEvents | Where-Object { $_.event -eq $eventName })) { throw "实际程序缺少日志事件 $eventName" }
+    }
+    if ($latestEvents[-1].event -ne 'process_stop' -or $latestEvents[-1].fields.reason -ne 'normal') { throw '正常退出日志未排空。' }
+    $results.Add(@{ check = '实际程序启动、认证拒绝、重启保留及正常退出日志'; passed = $true })
+
     $results | Format-Table -AutoSize
 } finally {
     foreach ($entry in $processes) {
         if (-not $entry.process.HasExited) { $entry.process.Kill(); $entry.process.WaitForExit() }
+        # 等待异步输出释放句柄，避免退出后的目录仍被占用。
+        $entry.output.GetAwaiter().GetResult() | Out-Null
+        $entry.error.GetAwaiter().GetResult() | Out-Null
         $entry.process.Dispose()
     }
     $client.Dispose()
@@ -127,7 +143,14 @@ try {
     $resolvedScratch = [IO.Path]::GetFullPath($scratchRoot)
     $expectedParent = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
     if ([IO.Path]::GetDirectoryName($resolvedScratch) -eq $expectedParent -and [IO.Path]::GetFileName($resolvedScratch).StartsWith('codexrouter-release-')) {
-        Remove-Item -LiteralPath $resolvedScratch -Recurse -Force
+        # Windows runner可能短暂保留文件锁；限定重试，不忽略最终清理失败。
+        for ($cleanupAttempt = 0; $cleanupAttempt -lt 10; $cleanupAttempt++) {
+            try { Remove-Item -LiteralPath $resolvedScratch -Recurse -Force -ErrorAction Stop; break }
+            catch {
+                if ($cleanupAttempt -eq 9) { throw }
+                Start-Sleep -Milliseconds 200
+            }
+        }
     } else { throw '临时清理目标不在本任务指定父目录内。' }
     Write-Host "发布启动验收记录：$resultDir"
 }

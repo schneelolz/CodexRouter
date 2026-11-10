@@ -22,7 +22,7 @@ try {
     Copy-Item -LiteralPath (Join-Path $buildDir 'ui') -Destination $packageDir -Recurse
     Copy-Item -LiteralPath (Join-Path $repoRoot 'README.md') -Destination $packageDir
     New-Item -ItemType Directory -Path (Join-Path $packageDir 'docs') | Out-Null
-    foreach ($name in @('handoff.md', 'verification.md', 'acceptance-matrix.md', 'protocol.md', 'protocol-evidence.json')) {
+    foreach ($name in @('handoff.md', 'verification.md', 'acceptance-matrix.md', 'protocol.md', 'protocol-evidence.json', 'klauspost-compress-LICENSE.txt')) {
         Copy-Item -LiteralPath (Join-Path $repoRoot "docs/$name") -Destination (Join-Path $packageDir 'docs')
     }
     $screenshotDir = Join-Path $packageDir 'docs/screenshots'

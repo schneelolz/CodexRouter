@@ -11,6 +11,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"codexrouter/internal/api"
 )
 
 type contractDocument struct {
@@ -128,38 +130,77 @@ func TestActualManagementResponsesMatchOpenAPI(t *testing.T) {
 	}
 	s, _, _ := newSecurityServer(t, nil)
 	cookie, csrf := securityLogin(t, s)
+	origin := "http://" + s.authority
+	// 供应商标识由后端生成，先创建再用于路径模板用例。
+	w := securityRequest(s, securityRequestOptions{method: http.MethodPost, path: "/api/v1/providers", body: `{"name":"合成供应商","kind":"api_key","base_url":"https://api.example.test/v1","model":"gpt-test"}`, origin: origin, csrf: csrf, cookie: cookie})
+	if w.Code != http.StatusOK {
+		t.Fatalf("创建供应商失败: %d %s", w.Code, w.Body.String())
+	}
+	var created api.Provider
+	if err = json.Unmarshal(w.Body.Bytes(), &created); err != nil {
+		t.Fatal(err)
+	}
+	checkResponse := func(t *testing.T, schema map[string]any, body []byte, label string) {
+		t.Helper()
+		var value any
+		if err := json.Unmarshal(body, &value); err != nil {
+			t.Fatal(err)
+		}
+		if err := validateSchema(doc, schema, value, label); err != nil {
+			t.Fatal(err)
+		}
+	}
+	checkResponse(t, doc.Components.Schemas["Provider"], w.Body.Bytes(), "provider")
 	_, _ = s.state.resolve("contract-pending")
-	cfg, _ := json.Marshal(s.state.config())
-	cases := []struct{ method, path, body string }{
-		{"GET", "/api/v1/capabilities", ""}, {"GET", "/api/v1/status", ""}, {"GET", "/api/v1/config", ""}, {"PUT", "/api/v1/config", string(cfg)},
-		{"GET", "/api/v1/credentials", ""}, {"PUT", "/api/v1/credentials", `{"key":"synthetic-contract-key"}`}, {"DELETE", "/api/v1/credentials", ""},
-		{"GET", "/api/v1/sessions", ""}, {"POST", "/api/v1/sessions/register", `{"id":"contract-pending","route":"official"}`}, {"GET", "/api/v1/diagnostics", ""}, {"GET", "/api/v1/auth/session", ""},
+	cfgInput, _ := json.Marshal(api.ConfigInput{DefaultProviderID: BuiltinOfficialID, ConnectTimeoutMS: 10000, HeaderTimeoutMS: 30000, IdleTimeoutMS: 120000, WriteTimeoutMS: 30000, MaxConcurrent: 16})
+	models := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"data":[{"id":"synthetic-contract-model"}]}`))
+	}))
+	defer models.Close()
+	relayBody, _ := json.Marshal(api.ProviderSaveInput{Name: "统一保存测试", BaseURL: models.URL, Key: "synthetic-contract-model-key"})
+	modelBody, _ := json.Marshal(api.ModelQueryInput{BaseURL: models.URL, Key: "synthetic-contract-model-key"})
+	cases := []struct{ method, path, contract, body string }{
+		{"POST", "/api/v1/auth/renew", "/api/v1/auth/renew", ""},
+		{"GET", "/api/v1/requests?page=1&filter=success", "/api/v1/requests", ""},
+		{"GET", "/api/v1/activity", "/api/v1/activity", ""},
+		{"GET", "/api/v1/requests", "/api/v1/requests", ""},
+		{"GET", "/api/v1/sessions/page", "/api/v1/sessions/page", ""},
+		{"GET", "/api/v1/history/policy", "/api/v1/history/policy", ""},
+		{"PUT", "/api/v1/history/policy", "/api/v1/history/policy", `{"days":0}`},
+		{"POST", "/api/v1/history/clear", "/api/v1/history/clear", `{"confirm":true}`},
+		{"POST", "/api/v1/providers/save", "/api/v1/providers/save", string(relayBody)},
+		{"POST", "/api/v1/providers/models", "/api/v1/providers/models", string(modelBody)},
+		{"GET", "/api/v1/clients", "/api/v1/clients", ""},
+		{"GET", "/api/v1/capabilities", "/api/v1/capabilities", ""},
+		{"GET", "/api/v1/status", "/api/v1/status", ""},
+		{"GET", "/api/v1/config", "/api/v1/config", ""},
+		{"PUT", "/api/v1/config", "/api/v1/config", string(cfgInput)},
+		{"GET", "/api/v1/providers", "/api/v1/providers", ""},
+		{"PUT", "/api/v1/providers/" + created.ID, "/api/v1/providers/{providerId}", `{"name":"合成供应商","base_url":"https://api.example.test/v1","model":"gpt-test"}`},
+		{"GET", "/api/v1/credentials", "/api/v1/credentials", ""},
+		{"PUT", "/api/v1/credentials/" + created.ID, "/api/v1/credentials/{providerId}", `{"key":"synthetic-contract-key"}`},
+		{"DELETE", "/api/v1/credentials/" + created.ID, "/api/v1/credentials/{providerId}", ""},
+		{"GET", "/api/v1/sessions", "/api/v1/sessions", ""},
+		{"POST", "/api/v1/sessions/register", "/api/v1/sessions/register", `{"id":"contract-pending","provider_id":"official"}`},
+		{"GET", "/api/v1/diagnostics", "/api/v1/diagnostics", ""},
+		{"GET", "/api/v1/auth/session", "/api/v1/auth/session", ""},
+		{"DELETE", "/api/v1/providers/" + created.ID, "/api/v1/providers/{providerId}", ""},
 	}
 	for _, test := range cases {
-		t.Run(test.method+test.path, func(t *testing.T) {
-			w := securityRequest(s, securityRequestOptions{method: test.method, path: test.path, body: test.body, cookie: cookie, csrf: csrf, origin: "http://" + s.authority})
-			if w.Code != 200 {
+		t.Run(test.method+" "+test.method+test.contract, func(t *testing.T) {
+			w := securityRequest(s, securityRequestOptions{method: test.method, path: test.path, body: test.body, cookie: cookie, csrf: csrf, origin: origin})
+			if w.Code != http.StatusOK {
 				t.Fatalf("状态%d %s", w.Code, w.Body.String())
 			}
-			schema := doc.Paths[test.path][strings.ToLower(test.method)].Responses["200"].Content["application/json"].Schema
-			var body any
-			if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
-				t.Fatal(err)
-			}
-			if err := validateSchema(doc, schema, body, "response"); err != nil {
-				t.Fatal(err)
-			}
+			schema := doc.Paths[test.contract][strings.ToLower(test.method)].Responses["200"].Content["application/json"].Schema
+			checkResponse(t, schema, w.Body.Bytes(), "response")
 		})
 	}
-	w := securityRequest(s, securityRequestOptions{path: "/api/v1/config"})
+	w = securityRequest(s, securityRequestOptions{path: "/api/v1/config"})
 	if w.Code != http.StatusUnauthorized {
 		t.Fatal("无认证读取未返回401")
 	}
-	var body any
-	_ = json.Unmarshal(w.Body.Bytes(), &body)
-	if err := validateSchema(doc, doc.Components.Schemas["ErrorResponse"], body, "error"); err != nil {
-		t.Fatal(err)
-	}
+	checkResponse(t, doc.Components.Schemas["ErrorResponse"], w.Body.Bytes(), "error")
 }
 
 func TestFreshInputCannotMistakeGeneratedHistoryForNew(t *testing.T) {

@@ -23,7 +23,7 @@ try {
         if (-not (Test-Path -LiteralPath $goExe)) { $goExe = (Get-Command go -ErrorAction Stop).Source }
         $env:GOTOOLCHAIN = 'local'
         $env:CGO_ENABLED = '0'
-        & $goExe build -trimpath -ldflags "-s -w -X main.version=$Version" -o (Join-Path $outputPath 'codexrouter.exe') ./cmd/codexrouter
+        & $goExe build -trimpath -ldflags "-s -w -H windowsgui -X main.version=$Version" -o (Join-Path $outputPath 'codexrouter.exe') ./cmd/codexrouter
         if ($LASTEXITCODE -ne 0) { throw 'Go 构建失败。' }
         Write-Host "后端产物：$(Join-Path $outputPath 'codexrouter.exe')"
     }
